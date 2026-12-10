@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --obsidian: #100F0D;
+    --charcoal: #1B1916;
+    --gold: #C5A15A;
+    --bronze: #80663C;
+    --burgundy: #4A171D;
+    --parchment: #E9DCC2;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: #100F0D;
+    color: #E9DCC2;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #100F0D;
+    overflow-x: hidden;
+  }
+}
+
+.font-royal {
+  font-family: 'Cinzel', Georgia, serif;
+}
+
+.font-literary {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+/* Subtle parchment paper texture */
+.parchment-surface {
+  background-color: #E9DCC2;
+  background-image:
+    radial-gradient(ellipse at 20% 20%, rgba(197, 161, 90, 0.14) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 80%, rgba(128, 102, 60, 0.12) 0%, transparent 60%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(128, 102, 60, 0.025) 0px,
+      rgba(128, 102, 60, 0.025) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  color: #241A12;
+}
+
+/* Candlelight ambient glow */
+.candle-glow {
+  box-shadow: 0 0 60px -15px rgba(197, 161, 90, 0.18), 0 20px 50px -20px rgba(0, 0, 0, 0.85);
+}
+
+/* Custom gold scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #100F0D;
+}
+::-webkit-scrollbar-thumb {
+  background: #382E20;
+  border-radius: 4px;
+  border: 1px solid #80663C44;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #80663C;
+}
+
+/* TipTap Story Editor & Reader Content Styling */
+.story-prose .ProseMirror {
+  outline: none;
+  min-height: 520px;
+}
+
+.story-prose p {
+  margin-bottom: 1.25em;
+  line-height: 1.85;
+}
+
+.story-prose h1,
+.story-prose h2,
+.story-prose h3 {
+  font-family: 'Cinzel', Georgia, serif;
+  margin-top: 1.5em;
+  margin-bottom: 0.65em;
+  letter-spacing: 0.03em;
+}
+
+.story-prose h2 {
+  font-size: 1.65rem;
+}
+
+.story-prose h3 {
+  font-size: 1.3rem;
+}
+
+.story-prose ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin-bottom: 1.25em;
+}
+
+.story-prose ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin-bottom: 1.25em;
+}
+
+.story-prose blockquote {
+  border-left: 3px solid #C5A15A;
+  padding-left: 1.25rem;
+  font-style: italic;
+  margin: 1.5rem 0;
+  opacity: 0.9;
+}
+
+/* Drop Cap for the first paragraph of a chapter/episode */
+.studio-drop-cap p:first-of-type::first-letter {
+  font-family: 'Cinzel', Georgia, serif;
+  float: left;
+  font-size: 3.6em;
+  line-height: 0.82;
+  padding-right: 0.14em;
+  padding-top: 0.06em;
+  color: #80663C;
+  font-weight: 600;
+}
+
+.studio-drop-cap-dark p:first-of-type::first-letter {
+  color: #C5A15A;
+}
+
+.clearfix::after {
+  content: "";
+  display: table;
+  clear: both;
+}
