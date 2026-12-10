@@ -1,10 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { VolumeX, Music } from "lucide-react";
 
+const DEFAULT_PLAYLIST = [
+  "/audio/theme-music.mp4",
+  "/audio/theme-music-2.m4a",
+  "/audio/theme-music-3.m4a",
+];
+
 export default function SiteThemeMusic() {
   const audioRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [audioSrc, setAudioSrc] = useState("/audio/theme-music.mp4");
+  const [trackIndex, setTrackIndex] = useState(0);
+  const [customUrl, setCustomUrl] = useState("");
   const [userMuted, setUserMuted] = useState(() => {
     try {
       return localStorage.getItem("storyverse_music_muted") === "true";
@@ -13,10 +20,12 @@ export default function SiteThemeMusic() {
     }
   });
 
+  const activeSrc = customUrl || DEFAULT_PLAYLIST[trackIndex];
+
   useEffect(() => {
     const onCustomAudio = (e) => {
-      const nextUrl = e.detail?.trim();
-      setAudioSrc(nextUrl || "/audio/theme-music.mp4");
+      const nextUrl = e.detail?.trim() || "";
+      setCustomUrl(nextUrl);
     };
     window.addEventListener("storyverse-audio-url", onCustomAudio);
     return () => window.removeEventListener("storyverse-audio-url", onCustomAudio);
@@ -26,7 +35,7 @@ export default function SiteThemeMusic() {
     const el = audioRef.current;
     if (!el) return;
     el.volume = 0.55;
-    el.loop = true;
+    el.loop = Boolean(customUrl);
 
     if (userMuted) {
       el.pause();
@@ -68,7 +77,12 @@ export default function SiteThemeMusic() {
       window.removeEventListener("touchstart", unlockOnGesture, { capture: true });
       window.removeEventListener("wheel", unlockOnGesture, { capture: true });
     };
-  }, [userMuted]);
+  }, [userMuted, activeSrc, customUrl]);
+
+  const handleTrackEnded = () => {
+    if (customUrl) return;
+    setTrackIndex((prev) => (prev + 1) % DEFAULT_PLAYLIST.length);
+  };
 
   const toggleMusic = () => {
     const el = audioRef.current;
@@ -93,11 +107,17 @@ export default function SiteThemeMusic() {
 
   return (
     <>
-      <audio ref={audioRef} src={audioSrc} autoPlay loop preload="auto" />
+      <audio
+        ref={audioRef}
+        src={activeSrc}
+        autoPlay
+        preload="auto"
+        onEnded={handleTrackEnded}
+      />
       <button
         type="button"
         onClick={toggleMusic}
-        title={userMuted ? "Turn On Music" : "Turn Off Music"}
+        title={userMuted ? "Turn On Music" : `Turn Off Music (Track ${trackIndex + 1}/3)`}
         aria-label={userMuted ? "Turn On Music" : "Turn Off Music"}
         className="fixed top-5 right-5 z-[130] w-9 h-9 rounded-full flex items-center justify-center bg-[#1B1916]/90 border border-[#C5A15A]/55 text-[#C5A15A] hover:bg-[#C5A15A] hover:text-[#100F0D] shadow-[0_0_16px_rgba(0,0,0,0.65)] backdrop-blur-md transition-all cursor-pointer"
       >

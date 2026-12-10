@@ -42,6 +42,7 @@ export default function StudioPage() {
 
   const [selectedSeasonNum, setSelectedSeasonNum] = useState(null);
   const [selectedEpisodeNum, setSelectedEpisodeNum] = useState(null);
+  const [showSeasons, setShowSeasons] = useState(false);
   const [hasUnsyncedDrafts, setHasUnsyncedDrafts] = useState(false);
   const [syncingDrafts, setSyncingDrafts] = useState(false);
   const importRef = useRef(null);
@@ -220,6 +221,7 @@ export default function StudioPage() {
             <button
               type="button"
               onClick={() => {
+                setShowSeasons(false);
                 setSelectedSeasonNum(null);
                 setSelectedEpisodeNum(null);
               }}
@@ -314,8 +316,8 @@ export default function StudioPage() {
           </div>
         </div>
 
-        {/* VIEW 1: MAIN DASHBOARD (6 SEASONS) */}
-        {!activeSeason && (
+        {/* VIEW 1: NOVEL OVERVIEW (with READ THE NOVEL button) */}
+        {!showSeasons && !activeSeason && (
           <div className="space-y-10">
             {/* Novel Overview & Author Tools */}
             <div className="bg-[#1B1916] border border-[#C5A15A]/30 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
@@ -341,38 +343,49 @@ export default function StudioPage() {
                 </p>
               </div>
 
-              {isWriteMode && (
-                <div className="flex flex-wrap items-center gap-3">
-                  {hasUnsyncedDrafts && (
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowSeasons(true)}
+                  className="px-7 py-3.5 bg-[#C5A15A] text-[#100F0D] font-royal text-xs tracking-[0.22em] uppercase font-semibold hover:bg-[#d8b772] flex items-center gap-2 cursor-pointer shadow-[0_0_25px_rgba(197,161,90,0.28)] transition-all"
+                >
+                  <BookOpen className="w-4 h-4" />
+                  {isWriteMode ? "Open Seasons (Write)" : "Read the Novel"}
+                </button>
+
+                {isWriteMode && (
+                  <>
+                    {hasUnsyncedDrafts && (
+                      <button
+                        type="button"
+                        disabled={syncingDrafts}
+                        onClick={handleSyncLocalDrafts}
+                        className="px-4 py-3 bg-[#4A171D] border border-[#C5A15A]/60 text-[#C5A15A] hover:bg-[#C5A15A] hover:text-[#100F0D] font-royal text-xs tracking-[0.16em] uppercase font-semibold flex items-center gap-2 cursor-pointer transition-colors"
+                      >
+                        <CloudUpload className="w-4 h-4" />
+                        {syncingDrafts ? "Syncing..." : "Sync Local Drafts to Firebase"}
+                      </button>
+                    )}
                     <button
                       type="button"
-                      disabled={syncingDrafts}
-                      onClick={handleSyncLocalDrafts}
-                      className="px-4 py-3 bg-[#4A171D] border border-[#C5A15A]/60 text-[#C5A15A] hover:bg-[#C5A15A] hover:text-[#100F0D] font-royal text-xs tracking-[0.16em] uppercase font-semibold flex items-center gap-2 cursor-pointer transition-colors"
+                      onClick={handleExportJson}
+                      className="px-5 py-3 border border-[#C5A15A]/60 text-[#C5A15A] hover:bg-[#C5A15A]/15 font-royal text-xs tracking-[0.18em] uppercase font-semibold flex items-center gap-2 cursor-pointer"
                     >
-                      <CloudUpload className="w-4 h-4" />
-                      {syncingDrafts ? "Syncing..." : "Sync Local Drafts to Firebase"}
+                      <Download className="w-4 h-4" /> Export JSON Backup
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={handleExportJson}
-                    className="px-5 py-3 bg-[#C5A15A] text-[#100F0D] font-royal text-xs tracking-[0.18em] uppercase font-semibold hover:bg-[#d8b772] flex items-center gap-2 cursor-pointer"
-                  >
-                    <Download className="w-4 h-4" /> Export JSON Backup
-                  </button>
-                  <label className="px-4 py-3 border border-[#80663C]/50 text-[#E9DCC2] hover:border-[#C5A15A] font-royal text-xs tracking-[0.16em] uppercase flex items-center gap-2 cursor-pointer">
-                    <Upload className="w-4 h-4" /> Restore
-                    <input
-                      ref={importRef}
-                      type="file"
-                      accept="application/json"
-                      className="hidden"
-                      onChange={handleImportJson}
-                    />
-                  </label>
-                </div>
-              )}
+                    <label className="px-4 py-3 border border-[#80663C]/50 text-[#E9DCC2] hover:border-[#C5A15A] font-royal text-xs tracking-[0.16em] uppercase flex items-center gap-2 cursor-pointer">
+                      <Upload className="w-4 h-4" /> Restore
+                      <input
+                        ref={importRef}
+                        type="file"
+                        accept="application/json"
+                        className="hidden"
+                        onChange={handleImportJson}
+                      />
+                    </label>
+                  </>
+                )}
+              </div>
             </div>
 
             {/* Author-only Custom Background Music URL Setting */}
@@ -428,49 +441,61 @@ export default function StudioPage() {
                 </div>
               </div>
             </div>
+          </div>
+        )}
 
-            <OrnamentDivider compact />
-
-            {/* Quick-Access Season 1 to Season 6 Cards */}
-            <div>
-              <h2 className="font-royal text-2xl text-[#C5A15A] mb-6">Seasons I – VI</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {studio.seasons.map((season) => {
-                  const sWords = season.episodes.reduce((acc, e) => acc + (e.wordCount || 0), 0);
-                  const sCompleted = season.episodes.filter((e) => e.status === "Completed").length;
-                  const sDrafts = season.episodes.filter((e) => e.status === "Draft").length;
-
-                  return (
-                    <button
-                      key={season.seasonNumber}
-                      type="button"
-                      onClick={() => setSelectedSeasonNum(season.seasonNumber)}
-                      className="text-left group bg-[#1B1916] border border-[#C5A15A]/30 hover:border-[#C5A15A] p-6 transition-all candle-glow flex flex-col justify-between cursor-pointer"
-                    >
-                      <div>
-                        <div className="flex items-center justify-between text-[11px] font-royal tracking-[0.2em] uppercase text-[#C5A15A] mb-2">
-                          <span>Season {season.seasonNumber}</span>
-                          <span>10 Episodes</span>
-                        </div>
-                        <h3 className="font-royal text-xl text-[#E9DCC2] group-hover:text-[#C5A15A] transition-colors">
-                          {season.title}
-                        </h3>
-                        <p className="font-literary italic text-base text-[#E9DCC2]/65 mt-2">
-                          {sWords.toLocaleString()} words inscribed
-                        </p>
-                      </div>
-
-                      <div className="mt-6 pt-4 border-t border-[#80663C]/25 flex items-center justify-between text-xs font-royal uppercase tracking-wider">
-                        <span className="text-emerald-400">{sCompleted} Done</span>
-                        <span className="text-[#C5A15A]">{sDrafts} Draft</span>
-                        <span className="text-[#E9DCC2]/70 group-hover:text-[#C5A15A]">
-                          Open →
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
+        {/* VIEW 1B: SEASONS I - VI GRID (Opens when clicking Read the Novel) */}
+        {showSeasons && !activeSeason && (
+          <div className="space-y-8">
+            <div className="flex items-center justify-between">
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setShowSeasons(false)}
+                  className="inline-flex items-center gap-2 font-royal text-xs tracking-[0.2em] uppercase text-[#80663C] hover:text-[#C5A15A] mb-2 cursor-pointer"
+                >
+                  <ArrowLeft className="w-4 h-4" /> Back to Novel Overview
+                </button>
+                <h2 className="font-royal text-3xl text-[#C5A15A]">Seasons I – VI</h2>
               </div>
+            </div>
+            <OrnamentDivider compact />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {studio.seasons.map((season) => {
+                const sWords = season.episodes.reduce((acc, e) => acc + (e.wordCount || 0), 0);
+                const sCompleted = season.episodes.filter((e) => e.status === "Completed").length;
+                const sDrafts = season.episodes.filter((e) => e.status === "Draft").length;
+
+                return (
+                  <button
+                    key={season.seasonNumber}
+                    type="button"
+                    onClick={() => setSelectedSeasonNum(season.seasonNumber)}
+                    className="text-left group bg-[#1B1916] border border-[#C5A15A]/30 hover:border-[#C5A15A] p-6 transition-all candle-glow flex flex-col justify-between cursor-pointer"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between text-[11px] font-royal tracking-[0.2em] uppercase text-[#C5A15A] mb-2">
+                        <span>Season {season.seasonNumber}</span>
+                        <span>10 Episodes</span>
+                      </div>
+                      <h3 className="font-royal text-xl text-[#E9DCC2] group-hover:text-[#C5A15A] transition-colors">
+                        {season.title}
+                      </h3>
+                      <p className="font-literary italic text-base text-[#E9DCC2]/65 mt-2">
+                        {sWords.toLocaleString()} words inscribed
+                      </p>
+                    </div>
+
+                    <div className="mt-6 pt-4 border-t border-[#80663C]/25 flex items-center justify-between text-xs font-royal uppercase tracking-wider">
+                      <span className="text-emerald-400">{sCompleted} Done</span>
+                      <span className="text-[#C5A15A]">{sDrafts} Draft</span>
+                      <span className="text-[#E9DCC2]/70 group-hover:text-[#C5A15A]">
+                        Open →
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
