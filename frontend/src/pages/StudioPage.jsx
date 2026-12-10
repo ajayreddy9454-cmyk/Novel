@@ -26,7 +26,7 @@ import PinGate from "../components/PinGate";
 export default function StudioPage() {
   const [studio, setStudio] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useState(false);
 
   const [authorUnlocked, setAuthorUnlocked] = useState(() => {
     try {

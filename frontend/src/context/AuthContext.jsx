@@ -1,49 +1,58 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { api, getToken, setToken } from "../api/client";
+import {
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut,
+  updateProfile,
+} from "firebase/auth";
+import { auth } from "../firebase";
 
 const AuthContext = createContext(null);
+
+function formatFirebaseUser(fbUser) {
+  if (!fbUser) return null;
+  return {
+    id: fbUser.uid,
+    email: fbUser.email,
+    username: fbUser.email?.split("@")[0] || "reader",
+    display_name: fbUser.displayName || fbUser.email?.split("@")[0] || "Reader",
+    role: "reader",
+  };
+}
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = getToken();
-    if (!token) {
+    const unsub = onAuthStateChanged(auth, (fbUser) => {
+      setUser(formatFirebaseUser(fbUser));
       setLoading(false);
-      return;
-    }
-    api
-      .get("/auth/me")
-      .then((res) => setUser(res.user))
-      .catch(() => {
-        setToken(null);
-        setUser(null);
-      })
-      .finally(() => setLoading(false));
+    });
+    return () => unsub();
   }, []);
 
-  const login = async (identifier, password) => {
-    const res = await api.post("/auth/login", { email: identifier, password });
-    setToken(res.token);
-    setUser(res.user);
-    return res.user;
+  const login = async (email, password) => {
+    const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+    const formatted = formatFirebaseUser(cred.user);
+    setUser(formatted);
+    return formatted;
   };
 
   const register = async (username, email, password, displayName) => {
-    const res = await api.post("/auth/register", {
-      username,
-      email,
-      password,
-      display_name: displayName,
-    });
-    setToken(res.token);
-    setUser(res.user);
-    return res.user;
+    const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+    const name = (displayName || username || "").trim();
+    if (name) {
+      await updateProfile(cred.user, { displayName: name });
+    }
+    const formatted = formatFirebaseUser({ ...cred.user, displayName: name || cred.user.displayName });
+    setUser(formatted);
+    return formatted;
   };
 
-  const logout = () => {
-    setToken(null);
+  const logout = async () => {
+    await signOut(auth);
     setUser(null);
   };
 
@@ -52,7 +61,7 @@ export function AuthProvider({ children }) {
       value={{
         user,
         loading,
-        isAdmin: user?.role === "admin",
+        isAdmin: false,
         login,
         register,
         logout,

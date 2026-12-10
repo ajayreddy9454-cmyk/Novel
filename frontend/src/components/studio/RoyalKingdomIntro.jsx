@@ -157,7 +157,10 @@ export default function RoyalKingdomIntro({ onComplete }) {
           <span>Entering the Royal Story Board...</span>
           <button
             type="button"
-            onClick={onComplete}
+            onClick={() => {
+              window.dispatchEvent(new Event("storyverse-start-music"));
+              onComplete();
+            }}
             className="text-[#C5A15A] hover:text-[#E9DCC2] cursor-pointer"
           >
             Skip Intro →

@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Feather } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import OrnamentDivider from "../components/OrnamentDivider";
 
 export default function RegisterPage() {
-  const { register } = useAuth();
+  const { user, register } = useAuth();
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -14,13 +14,20 @@ export default function RegisterPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    if (user) {
+      navigate("/studio", { replace: true });
+    }
+  }, [user, navigate]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
     setLoading(true);
+    window.dispatchEvent(new Event("storyverse-start-music"));
     try {
       await register(username, email, password, displayName || username);
-      navigate("/");
+      navigate("/studio", { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {

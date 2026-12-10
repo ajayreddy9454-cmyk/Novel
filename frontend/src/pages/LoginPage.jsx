@@ -1,26 +1,33 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Crown } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import OrnamentDivider from "../components/OrnamentDivider";
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { user, login } = useAuth();
   const navigate = useNavigate();
-  const [identifier, setIdentifier] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      navigate("/studio", { replace: true });
+    }
+  }, [user, navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
     setLoading(true);
+    window.dispatchEvent(new Event("storyverse-start-music"));
     try {
-      const user = await login(identifier, password);
-      navigate(user.role === "admin" ? "/admin" : "/");
+      await login(email, password);
+      navigate("/studio", { replace: true });
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Invalid email or password.");
     } finally {
       setLoading(false);
     }
@@ -37,7 +44,7 @@ export default function LoginPage() {
             Enter the Court
           </h1>
           <p className="font-literary italic text-lg text-[#E9DCC2]/70 mt-1">
-            Sign in to access your archives & studio
+            Sign in to read & enter the Royal Chronicles
           </p>
           <OrnamentDivider compact />
         </div>
@@ -51,21 +58,21 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
             <label className="block font-royal text-xs tracking-[0.18em] uppercase text-[#C5A15A] mb-2">
-              Email or Username
+              Email Address
             </label>
             <input
-              type="text"
+              type="email"
               required
-              value={identifier}
-              onChange={(e) => setIdentifier(e.target.value)}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               className="w-full px-4 py-3 bg-[#100F0D] border border-[#80663C]/50 focus:border-[#C5A15A] outline-none text-[#E9DCC2]"
-              placeholder="admin@storyverse.com"
+              placeholder="reader@example.com"
             />
           </div>
 
           <div>
             <label className="block font-royal text-xs tracking-[0.18em] uppercase text-[#C5A15A] mb-2">
-              Passphrase
+              Password
             </label>
             <input
               type="password"
@@ -89,7 +96,7 @@ export default function LoginPage() {
         <p className="mt-6 text-center font-literary text-base text-[#E9DCC2]/70">
           New to the realm?{" "}
           <Link to="/register" className="text-[#C5A15A] underline">
-            Create a Reader Account
+            Create an Account
           </Link>
         </p>
       </div>
