@@ -17,6 +17,7 @@ import RegisterPage from "./pages/RegisterPage";
 import BookmarksPage from "./pages/BookmarksPage";
 import AdminDashboard from "./pages/AdminDashboard";
 import StudioPage from "./pages/StudioPage";
+import MapPage from "./pages/MapPage";
 
 function RequireAuth({ children }) {
   const { user, loading } = useAuth();
@@ -39,6 +40,7 @@ function AppShell() {
   const { user, loading } = useAuth();
   const location = useLocation();
   const isAdmin = location.pathname.startsWith("/admin");
+  const isMap = location.pathname.startsWith("/map");
 
   return (
     <div className="min-h-screen flex flex-col bg-[#100F0D]">
@@ -76,6 +78,14 @@ function AppShell() {
                     </RequireAuth>
                   }
                 />
+                <Route
+                  path="/map"
+                  element={
+                    <RequireAuth>
+                      <MapPage />
+                    </RequireAuth>
+                  }
+                />
                 <Route path="/home" element={<RequireAuth><HomePage /></RequireAuth>} />
                 <Route path="/library" element={<RequireAuth><LibraryPage /></RequireAuth>} />
                 <Route path="/novel/:id" element={<RequireAuth><NovelDetailPage /></RequireAuth>} />
@@ -86,7 +96,7 @@ function AppShell() {
             )}
           </div>
 
-          {!isAdmin && <Footer />}
+          {!isAdmin && !isMap && <Footer />}
         </>
       )}
     </div>

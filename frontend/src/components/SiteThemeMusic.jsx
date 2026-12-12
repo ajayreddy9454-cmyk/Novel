@@ -59,7 +59,7 @@ export default function SiteThemeMusic() {
       if (!userMuted && el.paused) {
         el.play()
           .then(() => setIsPlaying(true))
-          .catch(() => {});
+          .catch(() => { });
       }
     };
 
@@ -93,15 +93,15 @@ export default function SiteThemeMusic() {
       setUserMuted(true);
       try {
         localStorage.setItem("storyverse_music_muted", "true");
-      } catch {}
+      } catch { }
     } else {
       setUserMuted(false);
       try {
         localStorage.setItem("storyverse_music_muted", "false");
-      } catch {}
+      } catch { }
       el.play()
         .then(() => setIsPlaying(true))
-        .catch(() => {});
+        .catch(() => { });
     }
   };
 

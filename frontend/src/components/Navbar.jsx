@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Crown, Search, Bookmark, Shield, LogOut, Menu, X } from "lucide-react";
+import { Crown, Search, Bookmark, Shield, LogOut, Menu, X, Compass } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../context/AuthContext";
 
@@ -53,6 +53,13 @@ export default function Navbar({ onOpenSearch }) {
             className="text-[#C5A15A] hover:text-[#E9DCC2] transition-colors relative py-1"
           >
             Writing Studio
+          </Link>
+          <Link
+            to="/map"
+            className="text-[#E9DCC2]/90 hover:text-[#C5A15A] transition-colors flex items-center gap-1.5 py-1"
+          >
+            <Compass className="w-3.5 h-3.5 text-[#C5A15A]" />
+            MAP
           </Link>
           {user && (
             <Link
@@ -140,6 +147,9 @@ export default function Navbar({ onOpenSearch }) {
           >
             <Link to="/studio" className="block py-2 text-[#C5A15A]">
               Writing Studio
+            </Link>
+            <Link to="/map" className="block py-2 text-[#E9DCC2] hover:text-[#C5A15A]">
+              MAP
             </Link>
             {user && (
               <Link to="/bookmarks" className="block py-2 text-[#E9DCC2] hover:text-[#C5A15A]">
